@@ -1,0 +1,37 @@
+
+name: Build Pastel Bloom VST3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Checkout JUCE
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 8.0.6
+          path: JUCE
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build -A x64
+          "-DJUCE_DIR=${{ github.workspace }}/JUCE"
+
+      - name: Compile VST3
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: PastelBloom-Windows-x64-VST3
+          path: build/PastelBloom_artefacts/Release/VST3/
+          if-no-files-found: error
